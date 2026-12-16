@@ -1,0 +1,18 @@
+{
+  "name": "finora-market-calendar",
+  "version": "0.1.0",
+  "description": "Offline NYSE and Tokyo stock exchange calendars for 2026 and 2027",
+  "type": "module",
+  "author": "Foshan Ziyi Network Technology Co., Ltd.",
+  "repository": {"type": "git", "url": "git+https://github.com/lingdu-0504/finora-market-calendar.git"},
+  "license": "Apache-2.0",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.zh-CN.md"],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.js",
+    "prepack": "npm test"
+  },
+  "devDependencies": {"typescript": "5.9.3"}
+}
