@@ -4,11 +4,13 @@
 
 Check scheduled equity sessions offline and find missing daily bars without counting holidays as gaps. TypeScript, ESM, no runtime dependencies. Shanghai and Shenzhen cover 2026. Hong Kong, New York and Tokyo cover 2026–2027.
 
-## Install from GitHub Releases
+## Install
 
 ```sh
-npm install https://github.com/lingdu-0504/finora-market-calendar/releases/download/v0.2.0/finora-market-calendar-0.2.0.tgz
+npm install finora-market-calendar
 ```
+
+[npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases)
 
 ## Run locally
 

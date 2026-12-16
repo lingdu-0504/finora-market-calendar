@@ -4,11 +4,13 @@
 
 离线查询 沪深 A 股（2026 年）、港股、纽交所和东京证券交易所（2026–2027 年）股票常规时段，按交易日检查日线缺口。使用 TypeScript 和 ESM，无运行时依赖。
 
-## 从 GitHub Releases 安装
+## 安装
 
 ```sh
-npm install https://github.com/lingdu-0504/finora-market-calendar/releases/download/v0.2.0/finora-market-calendar-0.2.0.tgz
+npm install finora-market-calendar
 ```
+
+[npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases)
 
 ## 本地使用
 
