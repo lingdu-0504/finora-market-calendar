@@ -2,12 +2,12 @@
 
 [English](README.md)
 
-离线查询 2026–2027 年纽交所和东京证券交易所股票常规时段，按交易日检查日线缺口。使用 TypeScript 和 ESM，无运行时依赖。
+离线查询 沪深 A 股（2026 年）、港股、纽交所和东京证券交易所（2026–2027 年）股票常规时段，按交易日检查日线缺口。使用 TypeScript 和 ESM，无运行时依赖。
 
 ## 从 GitHub Releases 安装
 
 ```sh
-npm install https://github.com/lingdu-0504/finora-market-calendar/releases/download/v0.1.0/finora-market-calendar-0.1.0.tgz
+npm install https://github.com/lingdu-0504/finora-market-calendar/releases/download/v0.2.0/finora-market-calendar-0.2.0.tgz
 ```
 
 ## 本地使用
@@ -17,6 +17,8 @@ npm install https://github.com/lingdu-0504/finora-market-calendar/releases/downl
 ```sh
 node --input-type=module <<'JS'
 import { sessions, isOpen, nextTradingDay, missingDays } from "finora-market-calendar";
+console.log(nextTradingDay("XSHG", "2026-09-30")); // 2026-10-08
+console.log(sessions("XHKG", "2027-02-05")); // 09:30–12:00
 console.log(sessions("XNYS", "2026-11-27")); // 09:30–13:00 local
 console.log(isOpen("XTKS", new Date("2026-05-07T03:00Z"))); // false, lunch
 console.log(nextTradingDay("XTKS", "2026-05-01")); // 2026-05-07
@@ -28,6 +30,8 @@ JS
 
 ## 数据依据
 
+- [XSHG](https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml) / [XSHE](https://www.szse.cn/disclosure/notice/general/t20251222_618087.html) · 沪深 A 股仅覆盖 2026 年，北京时间 09:30–11:30、13:00–15:00，含收盘集合竞价。查询 2027 年会抛出 RangeError。
+- [XHKG](https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Hours/Securities-Market) · [2026](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/cc_SEHK_CT_075_2025.pdf) · [2027](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CT_077_2026.pdf) · 港股连续交易时段为香港时间 09:30–12:00、13:00–16:00，半日市仅上午。不含竞价、港股通和结算日历。
 - XNYS 使用纽约时间，依据[纽交所时段及休市日历](https://www.nyse.com/trade/hours-calendars)。
 - XTKS 使用东京时间，依据[东京股票交易时段](https://www.jpx.co.jp/english/equities/trading/domestic/01.html)和 [JPX 休市日历](https://www.jpx.co.jp/english/corporate/about-jpx/calendar/)。
 

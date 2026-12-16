@@ -1,6 +1,15 @@
-export type Market = "XNYS" | "XTKS";
+export type Market = "XNYS" | "XTKS" | "XSHG" | "XSHE" | "XHKG";
 
-const holidays = {
+const mainland = {
+  2026: "01-01 01-02 02-16 02-17 02-18 02-19 02-20 02-23 04-06 05-01 05-04 05-05 06-19 09-25 10-01 10-02 10-05 10-06 10-07",
+};
+const holidays: Record<Market, Partial<Record<number, string>>> = {
+  XSHG: mainland,
+  XSHE: mainland,
+  XHKG: {
+    2026: "01-01 02-17 02-18 02-19 04-03 04-06 04-07 05-01 05-25 06-19 07-01 10-01 10-19 12-25",
+    2027: "01-01 02-08 02-09 03-26 03-29 04-05 05-13 06-09 07-01 09-16 10-01 10-08 12-27",
+  },
   XNYS: {
     2026: "01-01 01-19 02-16 04-03 05-25 06-19 07-03 09-07 11-26 12-25",
     2027: "01-01 01-18 02-15 03-26 05-31 06-18 07-05 09-06 11-25 12-24",
@@ -11,13 +20,24 @@ const holidays = {
   },
 };
 const shortDays = new Set(["2026-11-27", "2026-12-24", "2027-11-26"]);
+const hkHalfDays = new Set(["2026-02-16", "2026-12-24", "2026-12-31", "2027-02-05", "2027-12-24", "2027-12-31"]);
+
+function clock(timeZone: string) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit",
+  });
+}
 const clocks = {
-  XNYS: new Intl.DateTimeFormat("sv-SE", {timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}),
-  XTKS: new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Tokyo", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}),
+  XNYS: clock("America/New_York"),
+  XTKS: clock("Asia/Tokyo"),
+  XHKG: clock("Asia/Hong_Kong"),
+  XSHG: clock("Asia/Shanghai"),
+  XSHE: clock("Asia/Shanghai"),
 };
 
 function checkMarket(market: Market) {
-  if (!Object.hasOwn(clocks, market)) throw new RangeError("Expected XNYS or XTKS");
+  if (!Object.hasOwn(clocks, market)) throw new RangeError("Unsupported market");
 }
 
 /** Exchange-local YYYY-MM-DD. Each interval includes its start and excludes its end. */
@@ -28,7 +48,16 @@ export function sessions(market: Market, date: string): {open: string; close: st
     throw new RangeError("Expected a valid YYYY-MM-DD in 2026 or 2027");
   }
   const year = date.startsWith("2026") ? 2026 : 2027;
-  if ([0, 6].includes(day.getUTCDay()) || holidays[market][year].includes(date.slice(5))) return [];
+  const closed = holidays[market][year];
+  if (closed === undefined) throw new RangeError("No verified calendar for " + market + " in " + year);
+  if ([0, 6].includes(day.getUTCDay()) || closed.includes(date.slice(5))) return [];
+  if (market === "XSHG" || market === "XSHE") {
+    return [{open: "09:30", close: "11:30"}, {open: "13:00", close: "15:00"}];
+  }
+  if (market === "XHKG") {
+    const morning = {open: "09:30", close: "12:00"};
+    return hkHalfDays.has(date) ? [morning] : [morning, {open: "13:00", close: "16:00"}];
+  }
   if (market === "XTKS") return [{open: "09:00", close: "11:30"}, {open: "12:30", close: "15:30"}];
   return [{open: "09:30", close: shortDays.has(date) ? "13:00" : "16:00"}];
 }

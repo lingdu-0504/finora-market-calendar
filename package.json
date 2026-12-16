@@ -1,7 +1,7 @@
 {
   "name": "finora-market-calendar",
-  "version": "0.1.0",
-  "description": "Offline NYSE and Tokyo stock exchange calendars for 2026 and 2027",
+  "version": "0.2.0",
+  "description": "Offline stock market calendars for Shanghai, Shenzhen, Hong Kong, New York and Tokyo",
   "type": "module",
   "author": "Foshan Ziyi Network Technology Co., Ltd.",
   "repository": {"type": "git", "url": "git+https://github.com/lingdu-0504/finora-market-calendar.git"},

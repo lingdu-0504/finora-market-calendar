@@ -40,3 +40,33 @@ test("Reject invalid or unavailable dates and markets", () => {
   assert.throws(() => sessions("UNKNOWN","2026-01-01"),RangeError);
   assert.throws(() => missingDays("XTKS","2026-03-02","2026-03-01",[]),RangeError);
 });
+
+for (const market of ["XSHG", "XSHE"]) {
+  test(market + " regular hours, holidays and coverage", () => {
+    assert.equal(missingDays(market,"2026-01-01","2026-12-31",[]).length,242);
+    assert.equal(nextTradingDay(market,"2026-02-13"),"2026-02-24");
+    assert.equal(nextTradingDay(market,"2026-09-30"),"2026-10-08");
+    assert.deepEqual(sessions(market,"2026-10-10"),[]);
+    for (const [time,open] of [["01:29",false],["01:30",true],["03:30",false],["05:00",true],["06:58",true],["07:00",false]]) {
+      assert.equal(isOpen(market,new Date("2026-10-08T"+time+"Z")),open);
+    }
+    assert.throws(() => nextTradingDay(market,"2026-12-31"),RangeError);
+    assert.throws(() => sessions(market,"2027-01-02"),RangeError);
+  });
+}
+test("Hong Kong half days count as trading days", () => {
+  for (const date of ["2026-02-16","2026-12-24","2026-12-31","2027-02-05","2027-12-24","2027-12-31"]) {
+    assert.deepEqual(sessions("XHKG",date),[{open:"09:30",close:"12:00"}]);
+    assert.equal(isOpen("XHKG",new Date(date+"T05:00Z")),false);
+  }
+  assert.equal(nextTradingDay("XHKG","2026-02-16"),"2026-02-20");
+  assert.equal(nextTradingDay("XHKG","2027-02-05"),"2027-02-10");
+  assert.equal(missingDays("XHKG","2026-01-01","2026-12-31",[]).length,247);
+  assert.equal(missingDays("XHKG","2027-01-01","2027-12-31",[]).length,248);
+});
+test("Hong Kong regular day and different mainland holiday", () => {
+  for (const [time,open] of [["01:30",true],["04:00",false],["05:00",true],["08:00",false]]) {
+    assert.equal(isOpen("XHKG",new Date("2026-10-02T"+time+"Z")),open);
+  }
+  assert.deepEqual(missingDays("XHKG","2026-04-02","2026-04-08",["2026-04-02"]),["2026-04-08"]);
+});
