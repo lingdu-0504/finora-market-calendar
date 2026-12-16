@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Calendar · Finora</title>
+<meta name="description" content="Explore equity trading hours, holidays and half days in Shanghai, Shenzhen, Hong Kong, New York and Tokyo.">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><nav>
+<strong><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5143d8"/><path d="M8 24V8h17l-4 4H12v12zm6-10h7l-4 4h-3z" fill="white"/></svg>FINORA</strong>
+<a href="https://www.npmjs.com/package/finora-market-calendar">npm ↗</a>
+<a href="https://github.com/lingdu-0504/finora-market-calendar">GitHub ↗</a>
+<button id="language">中文</button>
+</nav></header>
+<main>
+<section id="intro"></section>
+<div id="markets"></div>
+<div class="layout">
+<section class="card">
+<div id="toolbar"><h2 id="month" aria-live="polite"></h2><button id="prev">‹</button><button id="today"></button><button id="next">›</button></div>
+<div id="week"></div>
+<div id="grid"></div>
+<div id="legend"></div>
+</section>
+<aside>
+<section class="card" id="detail" aria-live="polite"></section>
+<section class="code"><div><b>TypeScript</b><button id="copy"></button></div><pre id="snippet"></pre></section>
+</aside>
+</div>
+<footer></footer>
+</main>
+</body>
+</html>

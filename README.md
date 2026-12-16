@@ -1,8 +1,10 @@
 # Finora Market Calendar
 
-[简体中文](README.zh-CN.md)
+[![CI](https://github.com/lingdu-0504/finora-market-calendar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lingdu-0504/finora-market-calendar/actions/workflows/ci.yml) · [npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases) · [简体中文](README.zh-CN.md)
 
-Check scheduled equity sessions offline and find missing daily bars without counting holidays as gaps. TypeScript, ESM, no runtime dependencies. Shanghai and Shenzhen cover 2026. Hong Kong, New York and Tokyo cover 2026–2027.
+Finora Market Calendar is an offline TypeScript library for equity trading schedules. Use it to check daily bars before a backtest or show lunch breaks and early closes on a dashboard. It ships as an ES module with no runtime dependencies and requires no API key.
+
+**[Explore the calendar](https://lingdu-0504.github.io/finora-market-calendar/)** · Shanghai and Shenzhen cover 2026. Hong Kong, New York and Tokyo cover 2026–2027.
 
 ## Install
 
@@ -10,25 +12,34 @@ Check scheduled equity sessions offline and find missing daily bars without coun
 npm install finora-market-calendar
 ```
 
-[npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases)
+## Should you expect a daily bar?
 
-## Run locally
+On February 16, 2026, Shanghai was closed and Hong Kong traded until noon. If both feeds lack a daily bar for that date, only the Hong Kong gap needs investigation.
 
-Use Node.js 22+ with full ICU. Run `npm ci` and `npm test`, then try this from the repository root.
+Run this example after installation with Node.js 22+ and full ICU.
 
 ```sh
 node --input-type=module <<'JS'
 import { sessions, isOpen, nextTradingDay, missingDays } from "finora-market-calendar";
-console.log(nextTradingDay("XSHG", "2026-09-30")); // 2026-10-08
-console.log(sessions("XHKG", "2027-02-05")); // 09:30–12:00
-console.log(sessions("XNYS", "2026-11-27")); // 09:30–13:00 local
-console.log(isOpen("XTKS", new Date("2026-05-07T03:00Z"))); // false, lunch
-console.log(nextTradingDay("XTKS", "2026-05-01")); // 2026-05-07
-console.log(missingDays("XNYS", "2026-11-25", "2026-11-27", ["2026-11-25"])); // ["2026-11-27"]
+
+console.log(sessions("XSHG", "2026-02-16")); // []
+console.log(sessions("XHKG", "2026-02-16")); // [{ open: "09:30", close: "12:00" }]
+console.log(isOpen("XHKG", new Date("2026-02-16T05:00Z"))); // false
+console.log(nextTradingDay("XSHG", "2026-02-13")); // "2026-02-24"
+console.log(missingDays("XHKG", "2026-02-16", "2026-02-20", ["2026-02-20"])); // ["2026-02-16"]
 JS
 ```
 
-Dates are exchange-local YYYY-MM-DD. Sessions include the open and exclude the close. Closed days return an empty array. The next day is strictly later. Missing days include both range endpoints and compare exact date strings. Unsupported markets, invalid query dates and searches beyond coverage throw RangeError.
+Use exchange-local dates in `YYYY-MM-DD` format. In the example, 05:00 UTC is 13:00 in Hong Kong, an hour after the early close.
+
+| Function | Result |
+| --- | --- |
+| `sessions` | Local trading intervals, including the open and excluding the close. Closed days return an empty array. |
+| `isOpen` | Converts a `Date` to exchange time and checks whether it falls within a scheduled session. |
+| `nextTradingDay` | The first trading day strictly after the supplied date. |
+| `missingDays` | Trading dates absent from the observed date strings, using exact matches and including both range endpoints. |
+
+Unsupported markets, invalid query dates and searches beyond coverage throw `RangeError`. To build and test from source, run `npm ci` and `npm test` at the repository root.
 
 ## Coverage and sources
 

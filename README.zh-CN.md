@@ -1,8 +1,10 @@
 # Finora Market Calendar
 
-[English](README.md)
+[![CI](https://github.com/lingdu-0504/finora-market-calendar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lingdu-0504/finora-market-calendar/actions/workflows/ci.yml) · [npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases) · [English](README.md)
 
-离线查询 沪深 A 股（2026 年）、港股、纽交所和东京证券交易所（2026–2027 年）股票常规时段，按交易日检查日线缺口。使用 TypeScript 和 ESM，无运行时依赖。
+Finora Market Calendar 是一个可离线使用的 TypeScript 股票交易日历。你可以在回测前检查日线缺口，或在行情看板里标出午休、半日市和提前收盘。使用 ESM，无运行时依赖，无需 API 密钥。
+
+**[打开交易日历](https://lingdu-0504.github.io/finora-market-calendar/?lang=zh)** · 沪深 A 股覆盖 2026 年，港股、纽交所和东京证券交易所覆盖 2026–2027 年。
 
 ## 安装
 
@@ -10,25 +12,34 @@
 npm install finora-market-calendar
 ```
 
-[npm](https://www.npmjs.com/package/finora-market-calendar) · [GitHub Releases](https://github.com/lingdu-0504/finora-market-calendar/releases)
+## 同一天，沪港两地都缺日线，需要补数据吗？
 
-## 本地使用
+2026 年 2 月 16 日，上海休市，香港交易到中午。如果两地都缺少这一天的日线，只有港股数据需要进一步核查。
 
-使用带完整 ICU 的 Node.js 22 或以上版本。在仓库根目录运行 `npm ci` 和 `npm test`，再运行以下示例。
+在安装目录中使用带完整 ICU 的 Node.js 22 或以上版本运行以下示例。
 
 ```sh
 node --input-type=module <<'JS'
 import { sessions, isOpen, nextTradingDay, missingDays } from "finora-market-calendar";
-console.log(nextTradingDay("XSHG", "2026-09-30")); // 2026-10-08
-console.log(sessions("XHKG", "2027-02-05")); // 09:30–12:00
-console.log(sessions("XNYS", "2026-11-27")); // 09:30–13:00 local
-console.log(isOpen("XTKS", new Date("2026-05-07T03:00Z"))); // false, lunch
-console.log(nextTradingDay("XTKS", "2026-05-01")); // 2026-05-07
-console.log(missingDays("XNYS", "2026-11-25", "2026-11-27", ["2026-11-25"])); // ["2026-11-27"]
+
+console.log(sessions("XSHG", "2026-02-16")); // []
+console.log(sessions("XHKG", "2026-02-16")); // [{ open: "09:30", close: "12:00" }]
+console.log(isOpen("XHKG", new Date("2026-02-16T05:00Z"))); // false
+console.log(nextTradingDay("XSHG", "2026-02-13")); // "2026-02-24"
+console.log(missingDays("XHKG", "2026-02-16", "2026-02-20", ["2026-02-20"])); // ["2026-02-16"]
 JS
 ```
 
-日期按交易所当地时间填写，格式为 YYYY-MM-DD。交易时段含开盘时刻，收盘时刻起算休市。休市日返回空数组。下一交易日从次日查起。缺口检测包含首尾两天，按日期字符串精确匹配。查询日期无效、市场不支持或搜索超出覆盖范围时抛出 RangeError。
+日期用交易所当地的 `YYYY-MM-DD` 表示。示例中的 05:00 UTC 是香港时间 13:00，半日市已收盘。
+
+| 函数 | 结果 |
+| --- | --- |
+| `sessions` | 当地交易时段，含开盘时刻，不含收盘时刻。休市日返回空数组。 |
+| `isOpen` | 将 `Date` 转到交易所时区，判断该时刻是否处于计划交易时段。 |
+| `nextTradingDay` | 从次日开始查找首个交易日。 |
+| `missingDays` | 按日期字符串精确匹配，列出起止日期之间（含两端）缺少的交易日。 |
+
+市场不支持、查询日期无效或搜索超出覆盖范围时抛出 `RangeError`。从源码运行时，在仓库根目录执行 `npm ci` 和 `npm test` 完成构建与测试。
 
 ## 数据依据
 
